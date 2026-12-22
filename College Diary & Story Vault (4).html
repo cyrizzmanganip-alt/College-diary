@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Diary & Story Vault</title>
+
+    <!-- PWA & Home Screen App Meta Tags -->
+    <meta name="application-name" content="College Diary">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="College Diary">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2D5A43" id="meta-theme-color">
+    <link rel="icon" id="dynamic-favicon" type="image/png">
+    <link rel="apple-touch-icon" id="dynamic-apple-icon" sizes="180x180">
+    <link rel="manifest" id="dynamic-manifest">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Lora & Playfair Display for Bookish Serif, Plus Jakarta Sans for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Lora"', 'serif'],
+                        display: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        paper: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EDE5D5',
+                            300: '#DFD2BC',
+                            800: '#2C2621',
+                            900: '#1D1916',
+                            950: '#14110F',
+                        },
+                        forest: {
+                            600: '#2D5A43',
+                            700: '#234735',
+                            800: '#1A3628',
+                        },
+                        terracotta: {
+                            500: '#C86D51',
+                            600: '#B3593E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for cozy feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 142, 124, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 142, 124, 0.55);
+        }
+
+        /* Book Drop Cap Styling in Story Vault */
+        .story-dropcap::first-letter {
+            float: left;
+            font-family: 'Playfair Display', serif;
+            font-size: 3.4rem;
+            line-height: 0.82;
+            padding-top: 4px;
+            padding-right: 10px;
+            padding-bottom: 2px;
+            font-weight: 700;
+            color: #2D5A43;
+        }
+        .dark .story-dropcap::first-letter {
+            color: #6EE7B7;
+        }
+
+        /* Subtle paper texture overlay */
+        .paper-texture {
+            background-image: radial-gradient(rgba(139, 115, 85, 0.06) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+        .dark .paper-texture {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        /* Print Styles for Exporting as a Book */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #book-printable-area, #book-printable-area * {
+                visibility: visible;
+            }
+            #book-printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-paper-100 text-stone-800 dark:bg-paper-950 dark:text-stone-200 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col paper-texture">
+
+    <!-- Home Screen & App Icon Modal -->
+    <div id="pwa-install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4 no-print">
+        <div class="bg-paper-50 dark:bg-paper-900 border border-paper-300 dark:border-stone-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="p-2 rounded-xl bg-forest-600/10 text-forest-700 dark:text-emerald-400">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-stone-900 dark:text-stone-100">Add to Home Screen</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Install as a standalone mobile app</p>
+                    </div>
+                </div>
+                <button onclick="closePwaModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-paper-200 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+                <div class="w-16 h-16 rounded-2xl shadow-md shrink-0 border border-black/10 overflow-hidden">
+                    <img id="pwa-icon-preview" alt="College Diary App Icon" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h4 class="font-display font-bold text-base text-stone-900 dark:text-stone-100">College Diary</h4>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-forest-600/15 text-forest-700 dark:text-emerald-400">PWA</span>
+                    </div>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Full-screen standalone view, custom book icon, and offline caching.</p>
+                </div>
+            </div>
+
+            <!-- Native Install Prompt Button (Shown automatically on supported browsers) -->
+            <button id="native-install-btn" type="button" onclick="triggerNativeInstall()" class="hidden w-full mb-4 py-2.5 px-4 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-sm font-semibold shadow-sm transition items-center justify-center gap-2">
+                <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                <span>Install App Directly</span>
+            </button>
+
+            <!-- Step-by-Step Instructions -->
+            <div class="space-y-3 text-xs text-stone-600 dark:text-stone-300 mb-5">
+                <div class="p-3 rounded-xl bg-white dark:bg-paper-950/70 border border-paper-200 dark:border-stone-800">
+                    <p class="font-bold text-stone-800 dark:text-stone-100 mb-1 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-forest-600"></span> Android (Chrome / Edge)
+                    </p>
+                    <p class="leading-relaxed">Tap the browser menu <strong>(⋮)</strong> in the top-right corner and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-paper-950/70 border border-paper-200 dark:border-stone-800">
+                    <p class="font-bold text-stone-800 dark:text-stone-100 mb-1 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-500"></span> iPhone / iPad (Safari)
+                    </p>
+                    <p class="leading-relaxed">Tap the <strong>Share</strong> icon at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-paper-200 dark:border-stone-800">
+                <button type="button" onclick="downloadCustomAppIcon()" class="text-xs font-semibold text-forest-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i> Save Icon PNG
+                </button>
+                <button type="button" onclick="closePwaModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-paper-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-paper-300 dark:hover:bg-stone-700 transition">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-paper-50 dark:bg-paper-900 border border-paper-300 dark:border-stone-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <h3 id="confirm-title" class="font-display text-xl font-bold text-stone-900 dark:text-stone-100 mb-2">Are you sure?</h3>
+            <p id="confirm-message" class="text-sm text-stone-600 dark:text-stone-400 mb-6">This action cannot be undone.</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition">Cancel</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-terracotta-500 hover:bg-terracotta-600 text-white shadow-sm transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Chapter Modal -->
+    <div id="chapter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-paper-50 dark:bg-paper-900 border border-paper-300 dark:border-stone-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-stone-900 dark:text-stone-100">New Story Chapter</h3>
+                <button onclick="closeChapterModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-paper-200 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="new-chapter-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">Chapter Title</label>
+                    <input type="text" id="new-chapter-title" required placeholder="e.g., Chapter 3: Midterms & Midnight Coffee" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">Arc Subtitle / Theme</label>
+                    <input type="text" id="new-chapter-desc" placeholder="e.g., Finding my rhythm on campus" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeChapterModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white shadow-sm transition">Create Chapter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Story Polish Prompt Modal -->
+    <div id="ai-prompt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-paper-50 dark:bg-paper-900 border border-paper-300 dark:border-stone-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="p-2 rounded-xl bg-forest-600/10 text-forest-700 dark:text-emerald-400">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-stone-900 dark:text-stone-100">Story Revision Prompt Generator</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Copy this formatted bundle to turn your raw diary entries into a polished book chapter.</p>
+                    </div>
+                </div>
+                <button onclick="closeAiModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-paper-200 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <textarea id="ai-prompt-output" readonly rows="10" class="w-full p-4 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-xs font-mono text-stone-700 dark:text-stone-300 focus:outline-none mb-4 resize-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-stone-500 dark:text-stone-400">Tip: Paste this directly into Gemini to weave your entries into narrative prose!</span>
+                <div class="flex gap-2">
+                    <button onclick="closeAiModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800">Close</button>
+                    <button onclick="copyAiPrompt()" class="px-4 py-2 rounded-xl text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white flex items-center gap-2 shadow-sm">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Copy Prompt & Entries
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-paper-50/90 dark:bg-paper-900/90 backdrop-blur-md border-b border-paper-200 dark:border-stone-800 transition-colors no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="w-9 h-9 rounded-xl bg-forest-600 text-paper-50 flex items-center justify-center shadow-sm">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-stone-900 dark:text-stone-100 leading-none">College Diary</h1>
+                    <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400 tracking-wide uppercase mt-0.5">& Story Vault</p>
+                </div>
+            </div>
+
+            <!-- View Switcher Tabs (Diary Desk vs Story Vault) -->
+            <div class="flex items-center bg-paper-200/80 dark:bg-paper-950 p-1 rounded-xl border border-paper-300/60 dark:border-stone-800">
+                <button id="tab-desk" onclick="switchView('desk')" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-paper-800 text-forest-700 dark:text-emerald-400 shadow-sm">
+                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    <span>Diary Desk</span>
+                </button>
+                <button id="tab-vault" onclick="switchView('vault')" class="flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200">
+                    <i data-lucide="book-marked" class="w-4 h-4"></i>
+                    <span>Story Vault</span>
+                </button>
+            </div>
+
+            <!-- Right Controls: Install, Lock, PIN Settings, Theme & Export -->
+            <div class="flex items-center gap-1 sm:gap-2">
+                <button onclick="openPwaModal()" title="Add App to Home Screen" class="p-2.5 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">App</span>
+                </button>
+                <button id="header-lock-btn" onclick="lockVaultNow()" title="Lock Diary Vault Now" class="hidden p-2.5 rounded-xl bg-forest-600/10 hover:bg-forest-600/20 text-forest-700 dark:text-emerald-400 transition items-center gap-1.5 text-xs font-semibold">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+            <!-- Right Controls: Install, Theme & Export -->
+            <div class="flex items-center gap-1 sm:gap-2">
+                <button onclick="openPwaModal()" title="Add App to Home Screen" class="p-2.5 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">App</span>
+                </button>
+                <button onclick="exportDiaryTxt()" title="Download Diary Backup (.txt)" class="p-2.5 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition flex items-center gap-1.5 text-xs font-medium">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Backup</span>
+                </button>
+                <button id="theme-toggle" onclick="toggleTheme()" title="Switch Warm Paper / Midnight Study Theme" class="p-2.5 rounded-xl bg-paper-200/70 dark:bg-stone-800 text-stone-700 dark:text-amber-300 hover:bg-paper-300/70 dark:hover:bg-stone-700 transition">
+                    <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+                    <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Left Sidebar: Chapters & Stats -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-40 lg:z-10 h-screen lg:h-[calc(100vh-4rem)] w-72 bg-paper-50 dark:bg-paper-900 border-r border-paper-200 dark:border-stone-800 p-5 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto no-print">
+            <div>
+                <!-- Mobile Header inside Sidebar -->
+                <div class="flex items-center justify-between lg:hidden mb-6 pb-3 border-b border-paper-200 dark:border-stone-800">
+                    <span class="font-display font-bold text-lg">Story Chapters</span>
+                    <button onclick="toggleMobileSidebar()" class="p-1.5 rounded-lg text-stone-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Chapters Header -->
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">College Chapters</span>
+                    <button onclick="openChapterModal()" class="text-xs font-semibold text-forest-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Arc
+                    </button>
+                </div>
+
+                <!-- Chapter Filter List -->
+                <nav id="chapter-list" class="space-y-1.5 mb-6">
+                    <!-- Populated dynamically via JS -->
+                </nav>
+
+                <!-- Mood Filter Section -->
+                <div class="mb-6">
+                    <span class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2.5">Filter by Vibe</span>
+                    <div id="mood-filter-list" class="flex flex-wrap gap-1.5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vault Stats & Sample Management Card -->
+            <div class="pt-4 border-t border-paper-200 dark:border-stone-800 space-y-3">
+                <div class="bg-paper-100 dark:bg-paper-950 rounded-2xl p-3.5 border border-paper-200 dark:border-stone-800">
+                    <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-1">
+                        <span>Total Memories</span>
+                        <span id="stat-entries" class="font-bold text-stone-800 dark:text-stone-200">0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+                        <span>Words Written</span>
+                        <span id="stat-words" class="font-bold text-forest-700 dark:text-emerald-400">0</span>
+                    </div>
+                </div>
+
+                <div id="sample-banner" class="flex items-center justify-between gap-2 px-1">
+                    <button onclick="clearSampleEntries()" class="text-xs text-terracotta-600 dark:text-terracotta-500 hover:underline font-medium flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Sample Entries
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+            
+            <!-- ========================================== -->
+            <!-- VIEW 1: DIARY DESK (WRITE & MANAGE)        -->
+            <!-- ========================================== -->
+            <section id="view-desk" class="space-y-6">
+                
+                <!-- Top Action & Search Bar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="current-chapter-heading" class="font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">All Diary Entries</h2>
+                        <p id="current-chapter-subheading" class="text-sm text-stone-500 dark:text-stone-400 mt-0.5">Capture today's moments before they become distant memories.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1 sm:w-56">
+                            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search memories..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-paper-50 dark:bg-paper-900 border border-paper-300 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-forest-600">
+                        </div>
+                        <button onclick="resetEditorForNew()" class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>New Entry</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Two-Column Grid: Writer Pad + Saved Entries List -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Distraction-Free Diary Editor Card (7 cols on xl) -->
+                    <div class="xl:col-span-7 bg-paper-50 dark:bg-paper-900 rounded-3xl border border-paper-200 dark:border-stone-800 shadow-sm p-5 sm:p-7">
+                        <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-paper-200 dark:border-stone-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-terracotta-500"></span>
+                                <span id="editor-mode-label" class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Drafting New Memory</span>
+                            </div>
+                            <button type="button" onclick="insertRandomPrompt()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-paper-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-paper-300/80 dark:hover:bg-stone-700 transition flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-terracotta-500"></i> Inspire Me
+                            </button>
+                        </div>
+
+                        <form id="entry-form" class="space-y-4">
+                            <input type="hidden" id="entry-id">
+                            
+                            <!-- Entry Title -->
+                            <div>
+                                <input type="text" id="entry-title" required placeholder="Give this day or scene a title..." class="w-full font-display text-xl sm:text-2xl font-bold bg-transparent border-none placeholder-stone-400 dark:placeholder-stone-600 text-stone-900 dark:text-stone-100 focus:outline-none">
+                            </div>
+
+                            <!-- Metadata Row: Date, Chapter, Mood -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Date</label>
+                                    <input type="date" id="entry-date" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Chapter Arc</label>
+                                    <select id="entry-chapter" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest-600">
+                                        <!-- Populated dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Mood / Vibe</label>
+                                    <select id="entry-mood" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-forest-600">
+                                        <option value="✨ Excited">✨ Excited</option>
+                                        <option value="☕ Cozy / Chill">☕ Cozy / Chill</option>
+                                        <option value="📚 Study Grind">📚 Study Grind</option>
+                                        <option value="🎉 Milestone">🎉 Milestone</option>
+                                        <option value="😂 Funny">😂 Funny</option>
+                                        <option value="🌧️ Overwhelmed">🌧️ Overwhelmed</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Highlight Quote / Core Memory Line -->
+                            <div class="bg-paper-100/80 dark:bg-paper-950/70 p-3 rounded-2xl border border-paper-200 dark:border-stone-800">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-forest-700 dark:text-emerald-400 mb-1 flex items-center gap-1">
+                                    <i data-lucide="quote" class="w-3 h-3"></i> Core Memory / Epigraph Line (Optional)
+                                </label>
+                                <input type="text" id="entry-quote" placeholder="A quote, funny line someone said, or one-sentence takeaway..." class="w-full bg-transparent text-xs sm:text-sm italic font-serif text-stone-700 dark:text-stone-300 placeholder-stone-400 focus:outline-none">
+                            </div>
+
+                            <!-- Main Story / Diary Content -->
+                            <div>
+                                <textarea id="entry-content" required rows="10" oninput="updateLiveWordCount()" placeholder="Write freely about what happened today, who you met, what you're worried about, or little details you never want to forget..." class="w-full p-4 rounded-2xl bg-white dark:bg-paper-950 border border-paper-200 dark:border-stone-800 font-serif text-base leading-relaxed text-stone-800 dark:text-stone-200 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-forest-600 resize-y"></textarea>
+                            </div>
+
+                            <!-- Footer Bar: Word Count & Save Button -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <div class="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-3">
+                                    <span id="live-word-count">0 words</span>
+                                    <span id="autosave-status" class="text-forest-700 dark:text-emerald-400 hidden items-center gap-1">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Saved to Vault
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="cancel-edit-btn" onclick="resetEditorForNew()" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-paper-200 dark:hover:bg-stone-800 transition">
+                                        Cancel Edit
+                                    </button>
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                                        <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                                        <span id="save-btn-text">Save to Vault</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Timeline / Entry Cards List (5 cols on xl) -->
+                    <div class="xl:col-span-5 space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Saved Entries (<span id="filtered-count">0</span>)</span>
+                            <button onclick="switchView('vault')" class="text-xs font-semibold text-forest-700 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                                Read as Book <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <div id="entries-list" class="space-y-3 max-h-[750px] overflow-y-auto pr-1">
+                            <!-- Entry cards injected here -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: STORY VAULT (BOOK PREVIEW MODE)    -->
+            <!-- ========================================== -->
+            <section id="view-vault" class="hidden space-y-6">
+                
+                <!-- Story Vault Controls Toolbar -->
+                <div class="bg-paper-50 dark:bg-paper-900 rounded-2xl border border-paper-200 dark:border-stone-800 p-4 flex flex-wrap items-center justify-between gap-4 no-print">
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Reading Scope:</label>
+                        <select id="vault-chapter-select" onchange="renderStoryVault()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-paper-950 border border-paper-300 dark:border-stone-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest-600">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openAiModal()" class="px-3.5 py-2 rounded-xl bg-terracotta-500/10 hover:bg-terracotta-500/20 text-terracotta-600 dark:text-terracotta-500 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            <span>AI Story Polish Prompt</span>
+                        </button>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Print / Save PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Book Manuscript Container -->
+                <div id="book-printable-area" class="max-w-3xl mx-auto bg-paper-50 dark:bg-paper-900 rounded-3xl border border-paper-200 dark:border-stone-800 shadow-lg px-6 sm:px-14 py-10 sm:py-16 transition-colors">
+                    <!-- Book Content Rendered Dynamically -->
+                    <div id="book-content"></div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & DEFAULT DATA
+        // ==========================================
+        const STORAGE_KEY = 'college_diary_vault_v1';
+
+        const WRITING_PROMPTS = [
+            "What small moment today made you feel like you're actually in college now?",
+            "Describe a conversation you had today that you don't want to forget.",
+            "What is one thing that stressed you out this week, and how did you handle it?",
+            "Write about your favorite spot on or near campus right now.",
+            "If this week were an episode of a show, what would the title be and why?",
+            "What advice would you give yourself from two weeks ago?",
+            "Describe the atmosphere in your room or study space tonight."
+        ];
+
+        const MOODS = [
+            "All",
+            "✨ Excited",
+            "☕ Cozy / Chill",
+            "📚 Study Grind",
+            "🎉 Milestone",
+            "😂 Funny",
+            "🌧️ Overwhelmed"
+        ];
+
+        const DEFAULT_DATA = {
+            theme: 'light',
+            chapters: [
+                {
+                    id: 'chap-prologue',
+                    title: 'Prologue: Before Day One',
+                    description: 'Packing bags, nervous energy, and saying goodbye to high school.'
+                },
+                {
+                    id: 'chap-1',
+                    title: 'Chapter 1: Freshman Orientation',
+                    description: 'Getting lost on campus, awkward icebreakers, and new faces.'
+                },
+                {
+                    id: 'chap-2',
+                    title: 'Chapter 2: First Exams & Late Nights',
+                    description: 'Coffee runs, library marathons, and finding my groove.'
+                }
+            ],
+            entries: [
+                {
+                    id: 'sample-1',
+                    isSample: true,
+                    chapterId: 'chap-prologue',
+                    title: 'The Night Before Everything Changes',
+                    date: '2026-08-14',
+                    mood: '✨ Excited',
+                    quote: 'Half of my suitcase is notebooks, and the other half is hope.',
+                    content: "I stayed up until 1:00 AM double-checking my bag for tomorrow. It still feels surreal that high school is officially behind me and tomorrow I step onto a college campus as a freshman.\n\nPart of me is terrified I'll walk into the wrong lecture hall or forget everyone's name five seconds after meeting them. Another part of me is finally ready to start writing a chapter that belongs completely to me."
+                },
+                {
+                    id: 'sample-2',
+                    isSample: true,
+                    chapterId: 'chap-1',
+                    title: 'Wrong Building, Right Friends',
+                    date: '2026-08-18',
+                    mood: '😂 Funny',
+                    quote: 'Nothing bonds two strangers faster than realizing you are both in the wrong class.',
+                    content: "Ten minutes into what I thought was Intro to Literature, the professor started writing calculus equations on the board. I looked over at the person sitting next to me—they had the exact same panicked expression.\n\nWe quietly slipped out the back door together, laughed about it on the courtyard steps, and ended up grabbing iced coffee while figuring out where the Humanities building actually is. Honestly, best mistake of the week."
+                },
+                {
+                    id: 'sample-3',
+                    isSample: true,
+                    chapterId: 'chap-2',
+                    title: 'Rainy Evening at the Corner Table',
+                    date: '2026-09-10',
+                    mood: '☕ Cozy / Chill',
+                    quote: 'The rain against the library windows made the study grind feel like a movie scene.',
+                    content: "Midterm prep officially started today. I claimed a quiet corner table near the window just as an afternoon rainstorm rolled in. With lo-fi music in my headphones and three highlighters spread out, I actually finished my entire study guide.\n\nCollege isn't always fireworks—sometimes it's just quiet hours of building your future one page at a time."
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let activeChapterFilter = 'all';
+        let activeMoodFilter = 'All';
+        let searchQuery = '';
+
+        // ==========================================
+        // 2. INITIALIZATION & STORAGE
+        // ==========================================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                        ...parsed
+                    };
+                }
+            } catch (e) {
+                console.error("Failed to load diary data:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateStats();
+            } catch (e) {
+                showToast("Could not save to local storage.", "error");
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(appState.theme);
+            initPWA();
+            setTodayDate();
+            renderAll();
+            lucide.createIcons();
+        });
+
+        // ==========================================
+        // 2A. PROGRESSIVE WEB APP (PWA) & ICON ENGINE
+        // ==========================================
+        let deferredInstallPrompt = null;
+        let generatedAppIcon512 = '';
+
+        function buildCustomBookSvg() {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#2D5A43"/>
+                            <stop offset="100%" stop-color="#1A3628"/>
+                        </linearGradient>
+                        <linearGradient id="coverGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FDFBF7"/>
+                            <stop offset="100%" stop-color="#EDE5D5"/>
+                        </linearGradient>
+                        <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#D97B5E"/>
+                            <stop offset="100%" stop-color="#B3593E"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Rounded App Icon Background -->
+                    <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+                    <!-- Subtle Inner Border -->
+                    <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#FDFBF7" stroke-opacity="0.14" stroke-width="4"/>
+                    
+                    <!-- Book Back Cover Shadow -->
+                    <rect x="132" y="96" width="268" height="332" rx="28" fill="#11241A" opacity="0.45"/>
+                    
+                    <!-- Main Parchment/Leather Book Body -->
+                    <rect x="122" y="86" width="268" height="332" rx="26" fill="url(#coverGrad)"/>
+                    
+                    <!-- Book Spine Binding -->
+                    <path d="M148 86 H166 V418 H148 C133.6 418 122 406.4 122 392 V112 C122 97.6 133.6 86 148 86 Z" fill="#C86D51"/>
+                    <line x1="166" y1="86" x2="166" y2="418" stroke="#9C4A32" stroke-width="3"/>
+                    
+                    <!-- Page Edges on Right -->
+                    <rect x="372" y="102" width="10" height="300" rx="4" fill="#DFD2BC"/>
+                    
+                    <!-- Terracotta Bookmark Ribbon -->
+                    <path d="M312 86 H348 V212 L330 194 L312 212 Z" fill="url(#ribbonGrad)"/>
+                    
+                    <!-- Gold/Forest Emblem Frame on Cover -->
+                    <circle cx="268" cy="256" r="58" fill="#2D5A43" fill-opacity="0.1" stroke="#2D5A43" stroke-width="4"/>
+                    
+                    <!-- Four-Point Sparkle / North Star Emblem -->
+                    <path d="M268 214 C271 238 286 253 310 256 C286 259 271 274 268 298 C265 274 250 259 226 256 C250 253 265 238 268 214 Z" fill="#2D5A43"/>
+                    <circle cx="298" cy="224" r="5" fill="#C86D51"/>
+                    
+                    <!-- Decorative Lines Below Emblem -->
+                    <line x1="224" y1="342" x2="312" y2="342" stroke="#2D5A43" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+                    <line x1="244" y1="362" x2="292" y2="362" stroke="#C86D51" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+                </svg>
+            `.trim();
+        }
+
+        function renderSvgToPngDataUrl(svgString, size) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, size, size);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve('');
+                };
+                img.src = url;
+            });
+        }
+
+        async function initPWA() {
+            try {
+                const svgString = buildCustomBookSvg();
+                const [icon64, icon180, icon192, icon512] = await Promise.all([
+                    renderSvgToPngDataUrl(svgString, 64),
+                    renderSvgToPngDataUrl(svgString, 180),
+                    renderSvgToPngDataUrl(svgString, 192),
+                    renderSvgToPngDataUrl(svgString, 512)
+                ]);
+
+                generatedAppIcon512 = icon512;
+
+                if (icon64) document.getElementById('dynamic-favicon').href = icon64;
+                if (icon180) document.getElementById('dynamic-apple-icon').href = icon180;
+                if (icon192) document.getElementById('pwa-icon-preview').src = icon192;
+
+                // Build Web App Manifest dynamically
+                const manifest = {
+                    name: 'College Diary & Story Vault',
+                    short_name: 'College Diary',
+                    description: 'A private, cozy college journal and book-style story vault.',
+                    start_url: window.location.href,
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'portrait-primary',
+                    background_color: appState.theme === 'dark' ? '#14110F' : '#F7F3EB',
+                    theme_color: appState.theme === 'dark' ? '#1D1916' : '#2D5A43',
+                    icons: [
+                        icon192 ? { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' } : null,
+                        icon512 ? { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' } : null
+                    ].filter(Boolean)
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                document.getElementById('dynamic-manifest').href = manifestUrl;
+
+                // Graceful Service Worker registration for offline support when hosted over HTTPS
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'college-diary-vault-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                caches.open(CACHE_NAME).then((cache) =>
+                                    fetch(event.request)
+                                        .then((networkResponse) => {
+                                            if (networkResponse && networkResponse.status === 200) {
+                                                cache.put(event.request, networkResponse.clone());
+                                            }
+                                            return networkResponse;
+                                        })
+                                        .catch(() => cache.match(event.request))
+                                )
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {
+                        // Silently ignore in sandboxed iframe environments
+                    });
+                }
+            } catch (err) {
+                console.warn('PWA setup fallback:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('native-install-btn');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        async function triggerNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Installing College Diary to your home screen!');
+                closePwaModal();
+            }
+            deferredInstallPrompt = null;
+        }
+
+        function openPwaModal() {
+            const modal = document.getElementById('pwa-install-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePwaModal() {
+            const modal = document.getElementById('pwa-install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadCustomAppIcon() {
+            if (!generatedAppIcon512) return;
+            const a = document.createElement('a');
+            a.href = generatedAppIcon512;
+            a.download = 'college-diary-icon.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Custom book app icon saved!');
+        }
+
+        function setTodayDate() {
+            const dateInput = document.getElementById('entry-date');
+            if (!dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+        }
+
+        // ==========================================
+        // 3. THEME & NAVIGATION
+        // ==========================================
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const metaThemeColor = document.getElementById('meta-theme-color');
+
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                moonIcon.classList.add('hidden');
+                sunIcon.classList.remove('hidden');
+                if (metaThemeColor) metaThemeColor.setAttribute('content', '#1D1916');
+            } else {
+                html.classList.remove('dark');
+                moonIcon.classList.remove('hidden');
+                sunIcon.classList.add('hidden');
+                if (metaThemeColor) metaThemeColor.setAttribute('content', '#2D5A43');
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(appState.theme);
+            saveState();
+        }
+
+        function switchView(viewName) {
+            const deskView = document.getElementById('view-desk');
+            const vaultView = document.getElementById('view-vault');
+            const tabDesk = document.getElementById('tab-desk');
+            const tabVault = document.getElementById('tab-vault');
+
+            const activeClasses = ['bg-white', 'dark:bg-paper-800', 'text-forest-700', 'dark:text-emerald-400', 'shadow-sm'];
+            const inactiveClasses = ['text-stone-600', 'dark:text-stone-400', 'hover:text-stone-900', 'dark:hover:text-stone-200'];
+
+            if (viewName === 'desk') {
+                deskView.classList.remove('hidden');
+                vaultView.classList.add('hidden');
+                tabDesk.classList.add(...activeClasses);
+                tabDesk.classList.remove(...inactiveClasses);
+                tabVault.classList.remove(...activeClasses);
+                tabVault.classList.add(...inactiveClasses);
+            } else {
+                deskView.classList.add('hidden');
+                vaultView.classList.remove('hidden');
+                tabVault.classList.add(...activeClasses);
+                tabVault.classList.remove(...inactiveClasses);
+                tabDesk.classList.remove(...activeClasses);
+                tabDesk.classList.add(...inactiveClasses);
+                
+                // Sync dropdown to active sidebar chapter if selected
+                const vaultSelect = document.getElementById('vault-chapter-select');
+                if (activeChapterFilter !== 'all') {
+                    vaultSelect.value = activeChapterFilter;
+                }
+                renderStoryVault();
+            }
+            lucide.createIcons();
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 4. RENDERING SIDEBAR, SELECTS & STATS
+        // ==========================================
+        function renderAll() {
+            renderChapterList();
+            renderChapterSelects();
+            renderMoodFilters();
+            renderEntriesList();
+            renderStoryVault();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function renderChapterList() {
+            const container = document.getElementById('chapter-list');
+            const totalEntries = appState.entries.length;
+
+            let html = `
+                <button onclick="selectChapterFilter('all')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-between ${activeChapterFilter === 'all' ? 'bg-forest-600 text-white shadow-sm' : 'text-stone-700 dark:text-stone-300 hover:bg-paper-200/70 dark:hover:bg-stone-800'}">
+                    <span class="flex items-center gap-2 truncate">
+                        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">All Chapters</span>
+                    </span>
+                    <span class="text-xs px-2 py-0.5 rounded-full ${activeChapterFilter === 'all' ? 'bg-white/20 text-white' : 'bg-paper-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'}">${totalEntries}</span>
+                </button>
+            `;
+
+            appState.chapters.forEach(chap => {
+                const count = appState.entries.filter(e => e.chapterId === chap.id).length;
+                const isActive = activeChapterFilter === chap.id;
+                html += `
+                    <button onclick="selectChapterFilter('${chap.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-between ${isActive ? 'bg-forest-600 text-white shadow-sm' : 'text-stone-700 dark:text-stone-300 hover:bg-paper-200/70 dark:hover:bg-stone-800'}">
+                        <span class="flex items-center gap-2 truncate">
+                            <i data-lucide="bookmark" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">${escapeHtml(chap.title)}</span>
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-paper-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'}">${count}</span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderChapterSelects() {
+            const editorSelect = document.getElementById('entry-chapter');
+            const vaultSelect = document.getElementById('vault-chapter-select');
+
+            const currentEditorVal = editorSelect.value;
+            const currentVaultVal = vaultSelect.value;
+
+            editorSelect.innerHTML = appState.chapters.map(c => 
+                `<option value="${c.id}">${escapeHtml(c.title)}</option>`
+            ).join('');
+
+            vaultSelect.innerHTML = `<option value="all">Full Book (All Chapters)</option>` + 
+                appState.chapters.map(c => 
+                    `<option value="${c.id}">${escapeHtml(c.title)}</option>`
+                ).join('');
+
+            if (currentEditorVal && appState.chapters.some(c => c.id === currentEditorVal)) {
+                editorSelect.value = currentEditorVal;
+            }
+            if (currentVaultVal) {
+                vaultSelect.value = currentVaultVal;
+            }
+        }
+
+        function renderMoodFilters() {
+            const container = document.getElementById('mood-filter-list');
+            container.innerHTML = MOODS.map(mood => {
+                const isActive = activeMoodFilter === mood;
+                return `
+                    <button onclick="selectMoodFilter('${mood}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition border ${isActive ? 'bg-terracotta-500 text-white border-terracotta-500 shadow-xs' : 'bg-paper-100 dark:bg-paper-950 text-stone-600 dark:text-stone-400 border-paper-300 dark:border-stone-800 hover:border-stone-400'}">
+                        ${mood}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectChapterFilter(chapId) {
+            activeChapterFilter = chapId;
+            const heading = document.getElementById('current-chapter-heading');
+            const subheading = document.getElementById('current-chapter-subheading');
+
+            if (chapId === 'all') {
+                heading.textContent = 'All Diary Entries';
+                subheading.textContent = "Capture today's moments before they become distant memories.";
+            } else {
+                const chap = appState.chapters.find(c => c.id === chapId);
+                if (chap) {
+                    heading.textContent = chap.title;
+                    subheading.textContent = chap.description || 'Chapter entries & memories';
+                    // Also default the editor's chapter selector to this chapter
+                    document.getElementById('entry-chapter').value = chap.id;
+                }
+            }
+
+            renderChapterList();
+            renderEntriesList();
+            if (!document.getElementById('view-vault').classList.contains('hidden')) {
+                document.getElementById('vault-chapter-select').value = chapId;
+                renderStoryVault();
+            }
+            lucide.createIcons();
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+        }
+
+        function selectMoodFilter(mood) {
+            activeMoodFilter = mood;
+            renderMoodFilters();
+            renderEntriesList();
+            lucide.createIcons();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            renderEntriesList();
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            const totalEntries = appState.entries.length;
+            const totalWords = appState.entries.reduce((sum, entry) => {
+                return sum + countWords(entry.content);
+            }, 0);
+
+            document.getElementById('stat-entries').textContent = totalEntries;
+            document.getElementById('stat-words').textContent = totalWords.toLocaleString();
+
+            const hasSamples = appState.entries.some(e => e.isSample);
+            const sampleBanner = document.getElementById('sample-banner');
+            if (hasSamples) {
+                sampleBanner.classList.remove('hidden');
+            } else {
+                sampleBanner.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 5. DIARY DESK: CRUD & EDITOR LOGIC
+        // ==========================================
+        function getFilteredEntries() {
+            return appState.entries
+                .filter(entry => {
+                    const matchChapter = activeChapterFilter === 'all' || entry.chapterId === activeChapterFilter;
+                    const matchMood = activeMoodFilter === 'All' || entry.mood === activeMoodFilter;
+                    const matchSearch = !searchQuery || 
+                        entry.title.toLowerCase().includes(searchQuery) ||
+                        entry.content.toLowerCase().includes(searchQuery) ||
+                        (entry.quote && entry.quote.toLowerCase().includes(searchQuery));
+                    return matchChapter && matchMood && matchSearch;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function renderEntriesList() {
+            const container = document.getElementById('entries-list');
+            const filtered = getFilteredEntries();
+            document.getElementById('filtered-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-paper-50 dark:bg-paper-900 rounded-2xl border border-dashed border-paper-300 dark:border-stone-700 p-8 text-center">
+                        <i data-lucide="feather" class="w-8 h-8 text-stone-400 mx-auto mb-2"></i>
+                        <p class="font-display font-semibold text-stone-700 dark:text-stone-300">No pages found here yet</p>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Write a new memory on the left or clear your active filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(entry => {
+                const chapter = appState.chapters.find(c => c.id === entry.chapterId);
+                const formattedDate = formatNiceDate(entry.date);
+                const previewText = entry.content.length > 130 ? entry.content.substring(0, 130) + '...' : entry.content;
+
+                return `
+                    <article class="group bg-paper-50 dark:bg-paper-900 hover:bg-white dark:hover:bg-paper-800/80 rounded-2xl border border-paper-200 dark:border-stone-800 p-4 transition-all shadow-2xs hover:shadow-md">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-paper-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+                                    ${entry.mood}
+                                </span>
+                                <span class="text-[11px] text-stone-500 dark:text-stone-400 font-medium">
+                                    ${formattedDate}
+                                </span>
+                                ${entry.isSample ? '<span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold">Sample</span>' : ''}
+                            </div>
+                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="editEntry('${entry.id}')" title="Edit Entry" class="p-1.5 rounded-lg text-stone-500 hover:text-forest-700 dark:hover:text-emerald-400 hover:bg-paper-200 dark:hover:bg-stone-700">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteEntry('${entry.id}')" title="Delete Entry" class="p-1.5 rounded-lg text-stone-500 hover:text-terracotta-600 hover:bg-paper-200 dark:hover:bg-stone-700">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h3 onclick="editEntry('${entry.id}')" class="font-display font-bold text-base text-stone-900 dark:text-stone-100 cursor-pointer hover:text-forest-700 dark:hover:text-emerald-400 transition">
+                            ${escapeHtml(entry.title)}
+                        </h3>
+
+                        ${chapter ? `<p class="text-[11px] font-medium text-forest-700 dark:text-emerald-400 mt-0.5">${escapeHtml(chapter.title)}</p>` : ''}
+
+                        <p class="font-serif text-xs text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+                            ${escapeHtml(previewText)}
+                        </p>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Save New or Edited Entry
+        document.getElementById('entry-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('entry-id').value;
+            const title = document.getElementById('entry-title').value.trim();
+            const date = document.getElementById('entry-date').value;
+            const chapterId = document.getElementById('entry-chapter').value;
+            const mood = document.getElementById('entry-mood').value;
+            const quote = document.getElementById('entry-quote').value.trim();
+            const content = document.getElementById('entry-content').value.trim();
+
+            if (!title || !content) return;
+
+            if (id) {
+                // Update existing
+                const index = appState.entries.findIndex(item => item.id === id);
+                if (index !== -1) {
+                    appState.entries[index] = {
+                        ...appState.entries[index],
+                        title,
+                        date,
+                        chapterId,
+                        mood,
+                        quote,
+                        content,
+                        isSample: false
+                    };
+                    showToast("Memory updated in your Story Vault!");
+                }
+            } else {
+                // Create new
+                const newEntry = {
+                    id: 'entry-' + Date.now(),
+                    isSample: false,
+                    title,
+                    date,
+                    chapterId,
+                    mood,
+                    quote,
+                    content
+                };
+                appState.entries.unshift(newEntry);
+                showToast("New memory saved to your Story Vault!");
+            }
+
+            saveState();
+            resetEditorForNew();
+            renderAll();
+        });
+
+        function editEntry(id) {
+            const entry = appState.entries.find(e => e.id === id);
+            if (!entry) return;
+
+            document.getElementById('entry-id').value = entry.id;
+            document.getElementById('entry-title').value = entry.title;
+            document.getElementById('entry-date').value = entry.date;
+            document.getElementById('entry-chapter').value = entry.chapterId;
+            document.getElementById('entry-mood').value = entry.mood;
+            document.getElementById('entry-quote').value = entry.quote || '';
+            document.getElementById('entry-content').value = entry.content;
+
+            document.getElementById('editor-mode-label').textContent = 'Editing Memory';
+            document.getElementById('save-btn-text').textContent = 'Update Memory';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            updateLiveWordCount();
+            document.getElementById('entry-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetEditorForNew() {
+            document.getElementById('entry-form').reset();
+            document.getElementById('entry-id').value = '';
+            setTodayDate();
+            if (activeChapterFilter !== 'all') {
+                document.getElementById('entry-chapter').value = activeChapterFilter;
+            }
+            document.getElementById('editor-mode-label').textContent = 'Drafting New Memory';
+            document.getElementById('save-btn-text').textContent = 'Save to Vault';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            updateLiveWordCount();
+        }
+
+        function deleteEntry(id) {
+            openConfirmModal(
+                "Delete this diary entry?",
+                "This page will be permanently removed from your vault.",
+                () => {
+                    appState.entries = appState.entries.filter(e => e.id !== id);
+                    if (document.getElementById('entry-id').value === id) {
+                        resetEditorForNew();
+                    }
+                    saveState();
+                    renderAll();
+                    showToast("Entry removed.");
+                }
+            );
+        }
+
+        function clearSampleEntries() {
+            openConfirmModal(
+                "Clear sample entries?",
+                "This will remove the 3 starter sample entries so your vault only contains your own writing.",
+                () => {
+                    appState.entries = appState.entries.filter(e => !e.isSample);
+                    saveState();
+                    renderAll();
+                    showToast("Sample entries cleared. Your blank canvas awaits!");
+                }
+            );
+        }
+
+        function insertRandomPrompt() {
+            const randomPrompt = WRITING_PROMPTS[Math.floor(Math.random() * WRITING_PROMPTS.length)];
+            const contentArea = document.getElementById('entry-content');
+            const prefix = contentArea.value.trim() ? contentArea.value.trim() + "\n\n" : "";
+            contentArea.value = prefix + "Prompt: " + randomPrompt + "\n";
+            contentArea.focus();
+            updateLiveWordCount();
+        }
+
+        function updateLiveWordCount() {
+            const text = document.getElementById('entry-content').value;
+            const words = countWords(text);
+            document.getElementById('live-word-count').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+        }
+
+        // ==========================================
+        // 6. CHAPTER MANAGEMENT MODAL
+        // ==========================================
+        function openChapterModal() {
+            document.getElementById('chapter-modal').classList.remove('hidden');
+            document.getElementById('chapter-modal').classList.add('flex');
+            document.getElementById('new-chapter-title').focus();
+        }
+
+        function closeChapterModal() {
+            document.getElementById('chapter-modal').classList.add('hidden');
+            document.getElementById('chapter-modal').classList.remove('flex');
+            document.getElementById('new-chapter-form').reset();
+        }
+
+        document.getElementById('new-chapter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-chapter-title').value.trim();
+            const description = document.getElementById('new-chapter-desc').value.trim();
+            if (!title) return;
+
+            const newChap = {
+                id: 'chap-' + Date.now(),
+                title,
+                description
+            };
+
+            appState.chapters.push(newChap);
+            saveState();
+            closeChapterModal();
+            selectChapterFilter(newChap.id);
+            renderAll();
+            showToast(`Added "${title}" to your chapters!`);
+        });
+
+        // ==========================================
+        // 7. STORY VAULT (BOOK PREVIEW MODE)
+        // ==========================================
+        function renderStoryVault() {
+            const scope = document.getElementById('vault-chapter-select').value || 'all';
+            const container = document.getElementById('book-content');
+
+            const chaptersToRender = scope === 'all' 
+                ? appState.chapters 
+                : appState.chapters.filter(c => c.id === scope);
+
+            let html = `
+                <!-- Book Cover / Title Header -->
+                <div class="text-center pb-12 mb-12 border-b border-paper-300 dark:border-stone-700">
+                    <p class="text-xs font-bold uppercase tracking-[0.25em] text-forest-700 dark:text-emerald-400 mb-3">The College Chronicles</p>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-stone-900 dark:text-stone-100 leading-tight">
+                        ${scope === 'all' ? 'Pages From My College Years' : escapeHtml(chaptersToRender[0]?.title || 'Chapter Preview')}
+                    </h1>
+                    <p class="font-serif italic text-stone-500 dark:text-stone-400 mt-3 text-sm sm:text-base max-w-lg mx-auto">
+                        ${scope === 'all' ? 'A personal archive of late nights, unexpected friendships, and becoming who I am meant to be.' : escapeHtml(chaptersToRender[0]?.description || '')}
+                    </p>
+                </div>
+            `;
+
+            let totalRenderedEntries = 0;
+
+            chaptersToRender.forEach((chap, chapIndex) => {
+                // Sort chronologically (oldest to newest) so it reads like a real story!
+                const chapEntries = appState.entries
+                    .filter(e => e.chapterId === chap.id)
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                if (chapEntries.length === 0 && scope === 'all') return;
+
+                if (scope === 'all') {
+                    html += `
+                        <div class="${chapIndex > 0 ? 'mt-16 pt-12 border-t border-paper-300 dark:border-stone-700' : ''} mb-10 text-center">
+                            <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600 dark:text-terracotta-500">Arc ${chapIndex + 1}</span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 mt-1">${escapeHtml(chap.title)}</h2>
+                            ${chap.description ? `<p class="font-serif italic text-sm text-stone-500 dark:text-stone-400 mt-1">${escapeHtml(chap.description)}</p>` : ''}
+                        </div>
+                    `;
+                }
+
+                if (chapEntries.length === 0) {
+                    html += `
+                        <div class="text-center py-12 font-serif italic text-stone-500 dark:text-stone-400">
+                            This chapter is still waiting to be written. Switch to the Diary Desk to add your first scene.
+                        </div>
+                    `;
+                } else {
+                    chapEntries.forEach((entry, idx) => {
+                        totalRenderedEntries++;
+                        const paragraphs = entry.content.split(/\n+/).filter(p => p.trim().length > 0);
+                        const formattedParagraphs = paragraphs.map((p, pIdx) => {
+                            const dropCapClass = pIdx === 0 ? 'story-dropcap' : '';
+                            return `<p class="font-serif text-base sm:text-[17px] leading-[1.85] text-stone-800 dark:text-stone-200 mb-5 ${dropCapClass}">${escapeHtml(p)}</p>`;
+                        }).join('');
+
+                        html += `
+                            <article class="${idx > 0 ? 'mt-12 pt-10 border-t border-paper-200/80 dark:border-stone-800/80' : ''}">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 mb-2">
+                                    <span class="uppercase tracking-wider font-semibold">${formatNiceDate(entry.date)}</span>
+                                    <span>${entry.mood}</span>
+                                </div>
+
+                                <h3 class="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mb-4">
+                                    ${escapeHtml(entry.title)}
+                                </h3>
+
+                                ${entry.quote ? `
+                                    <blockquote class="my-5 pl-4 border-l-2 border-forest-600 dark:border-emerald-400 font-serif italic text-stone-600 dark:text-stone-300 text-sm sm:text-base">
+                                        “${escapeHtml(entry.quote)}”
+                                    </blockquote>
+                                ` : ''}
+
+                                <div class="mt-4">
+                                    ${formattedParagraphs}
+                                </div>
+                            </article>
+                        `;
+                    });
+                }
+            });
+
+            if (totalRenderedEntries > 0) {
+                html += `
+                    <div class="mt-16 pt-8 border-t border-paper-300 dark:border-stone-700 text-center">
+                        <span class="font-display italic text-stone-400 dark:text-stone-500 text-sm">— End of Recorded Pages —</span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // 8. EXPORT & AI STORY POLISH HELPER
+        // ==========================================
+        function exportDiaryTxt() {
+            if (appState.entries.length === 0) {
+                showToast("Write at least one entry before exporting!");
+                return;
+            }
+
+            let output = "=========================================\n";
+            output += "   COLLEGE DIARY & STORY VAULT BACKUP\n";
+            output += "=========================================\n\n";
+
+            appState.chapters.forEach(chap => {
+                const entries = appState.entries
+                    .filter(e => e.chapterId === chap.id)
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                if (entries.length > 0) {
+                    output += `\n*** ${chap.title.toUpperCase()} ***\n`;
+                    if (chap.description) output += `${chap.description}\n`;
+                    output += "-----------------------------------------\n\n";
+
+                    entries.forEach(e => {
+                        output += `Title: ${e.title}\n`;
+                        output += `Date: ${e.date} | Mood: ${e.mood}\n`;
+                        if (e.quote) output += `Memory Quote: "${e.quote}"\n`;
+                        output += `\n${e.content}\n\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n`;
+                    });
+                }
+            });
+
+            const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `College_Story_Vault_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("Diary exported as a .txt book file!");
+        }
+
+        function openAiModal() {
+            const scope = document.getElementById('vault-chapter-select').value || 'all';
+            const entries = (scope === 'all' 
+                ? appState.entries 
+                : appState.entries.filter(e => e.chapterId === scope)
+            ).sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (entries.length === 0) {
+                showToast("No entries in this chapter yet to polish!");
+                return;
+            }
+
+            const chapTitle = scope === 'all' 
+                ? 'My College Story' 
+                : (appState.chapters.find(c => c.id === scope)?.title || 'Chapter');
+
+            let promptText = `Please act as a warm, thoughtful book editor. Below are my raw college diary entries for "${chapTitle}". Please weave them into a cohesive, engaging first-person narrative chapter while keeping my authentic voice, humor, and real-life details intact:\n\n`;
+
+            entries.forEach((e, idx) => {
+                promptText += `--- Entry ${idx + 1}: ${e.title} (${e.date}, Mood: ${e.mood}) ---\n`;
+                if (e.quote) promptText += `Highlight Quote: "${e.quote}"\n`;
+                promptText += `${e.content}\n\n`;
+            });
+
+            document.getElementById('ai-prompt-output').value = promptText;
+            document.getElementById('ai-prompt-modal').classList.remove('hidden');
+            document.getElementById('ai-prompt-modal').classList.add('flex');
+        }
+
+        function closeAiModal() {
+            document.getElementById('ai-prompt-modal').classList.add('hidden');
+            document.getElementById('ai-prompt-modal').classList.remove('flex');
+        }
+
+        function copyAiPrompt() {
+            const textarea = document.getElementById('ai-prompt-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast("Copied! Paste it into our chat to polish your story.");
+                closeAiModal();
+            } catch (err) {
+                showToast("Press Ctrl+C / Cmd+C to copy the text.");
+            }
+        }
+
+        // ==========================================
+        // 9. UTILITIES (MODALS, TOASTS, HELPERS)
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-stone-900 dark:bg-paper-100 text-paper-50 dark:text-stone-900 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 dark:text-forest-600 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function countWords(str) {
+            if (!str || !str.trim()) return 0;
+            return str.trim().split(/\s+/).length;
+        }
+
+        function formatNiceDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
