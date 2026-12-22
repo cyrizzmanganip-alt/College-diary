@@ -1,1 +1,1 @@
-# College-diary
+# College-Diary
